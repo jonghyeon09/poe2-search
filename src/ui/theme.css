@@ -27,6 +27,7 @@ body,
   margin: 0;
 }
 body {
+  word-break: keep-all;
   overflow: hidden;
 }
 h1,
