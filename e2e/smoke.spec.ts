@@ -5,6 +5,15 @@ test.beforeEach(({ page }) => page.route('https://repoe-fork.github.io/**', (r) 
 
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
+test('1080×1920 세로 모니터에서는 옵션 27종이 스크롤 없이 한 화면에 들어온다', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 1920 });
+  await page.goto('/');
+  await page.getByRole('searchbox').fill('거대한 미트');
+  await page.getByRole('region', { name: '아이템 베이스' }).getByRole('button', { name: /^거대한 미트/ }).click();
+  await expect(page.getByText('17종')).toBeVisible();
+  expect(await page.getByRole('article').evaluate((e) => e.scrollHeight <= e.clientHeight)).toBe(true);
+});
+
 for (const width of [1280, 480]) {
   test(`${width}px 창에서 거대한 미트의 옵션을 찾는다`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

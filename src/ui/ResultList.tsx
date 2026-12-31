@@ -1,9 +1,9 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useRef } from 'react';
 import type { Row } from '../search/engine';
-import { ItemIcon } from './ItemIcon';
+import { RowBody } from './RowBody';
 
-const ROW_HEIGHT = 62;
+const ROW_HEIGHT = 54;
 
 export const optionId = (id: string) => `option-${id}`;
 
@@ -46,11 +46,7 @@ export function ResultList({ rows, selected, onSelect }: { rows: Row[]; selected
               style={{ position: 'absolute', top: v.start, height: v.size, left: 0, right: 0 }}
               onClick={() => onSelect(r.id)}
             >
-              <ItemIcon path={r.icon} cat={r.cat} />
-              <span className="row-text">
-                <b>{r.name}</b>
-                <small>{r.sub}</small>
-              </span>
+              <RowBody row={r} />
             </div>
           );
         })}

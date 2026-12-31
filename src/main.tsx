@@ -1,11 +1,6 @@
-import '@fontsource/gowun-batang/korean-700.css';
-import '@fontsource/gowun-batang/latin-700.css';
-import '@fontsource/ibm-plex-sans-kr/korean-400.css';
-import '@fontsource/ibm-plex-sans-kr/korean-500.css';
-import '@fontsource/ibm-plex-sans-kr/korean-600.css';
-import '@fontsource/ibm-plex-sans-kr/latin-400.css';
-import '@fontsource/ibm-plex-sans-kr/latin-500.css';
-import '@fontsource/ibm-plex-sans-kr/latin-600.css';
+import '@fontsource/song-myung/korean-400.css';
+import '@fontsource/song-myung/latin-400.css';
+import 'pretendard/dist/web/variable/pretendardvariable.css';
 import './ui/theme.css';
 import { isTauri } from '@tauri-apps/api/core';
 import { createRoot } from 'react-dom/client';

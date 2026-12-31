@@ -31,7 +31,7 @@ test('첫 화면에서 바로 입력할 수 있고 카테고리와 안내가 보
   expect(screen.getByRole('heading', { name: 'POE2 정보 검색' })).toBeInTheDocument();
   expect(box()).toHaveFocus();
   for (const c of CATEGORIES) expect(within(nav()).getByRole('button', { name: new RegExp(`^${c.label}`) })).toBeInTheDocument();
-  expect(await screen.findByText(/검색어를 입력하면/)).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: '카테고리 고르기' })).toBeInTheDocument();
 });
 
 test('전체 검색은 카테고리별로 묶어 다섯 개까지와 전체 개수를 보여 준다', async () => {
@@ -204,4 +204,37 @@ test('검색어를 바꾸면 목록의 처음부터 보여 준다', async () => 
   list.scrollTop = 300;
   await userEvent.type(box(), '번개');
   await waitFor(() => expect(list.scrollTop).toBe(0));
+});
+
+test('첫 화면의 카테고리 소개를 눌러 들어간다', async () => {
+  open();
+  const intro = screen.getByRole('region', { name: '카테고리 고르기' });
+  expect(within(intro).getAllByRole('button')).toHaveLength(CATEGORIES.length);
+  await userEvent.click(within(intro).getByRole('button', { name: /스킬 젬/ }));
+  expect(await screen.findAllByRole('option')).toHaveLength(8);
+});
+
+test('상세 정보를 닫으면 검색 결과는 그대로 남는다', async () => {
+  open();
+  await goto('스킬 젬');
+  await userEvent.type(box(), '번개');
+  await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(7));
+  await userEvent.click(screen.getByRole('option', { name: /번개 1/ }));
+  await heading('번개 1');
+  await userEvent.click(screen.getByRole('button', { name: '상세 정보 닫기' }));
+  expect(screen.queryByRole('heading', { name: '번개 1' })).toBeNull();
+  expect(box()).toHaveValue('번개');
+  expect(screen.getAllByRole('option')).toHaveLength(7);
+});
+
+test('Escape는 상세 정보를 닫되, 열린 용어 설명이 있으면 그것만 닫는다', async () => {
+  open();
+  await goto('스킬 젬');
+  await userEvent.click(await screen.findByRole('option', { name: /연쇄/ }));
+  await userEvent.click(await screen.findByRole('button', { name: '감전' }));
+  await screen.findByRole('dialog');
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('heading', { name: '연쇄' })).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('heading', { name: '연쇄' })).toBeNull();
 });

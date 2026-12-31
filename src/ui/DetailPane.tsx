@@ -8,34 +8,38 @@ import { RichText } from './RichText';
 interface Props {
   entry: Entry;
   pool?: ModPool;
-  onBack?(): void;
+  onClose(): void;
 }
 
-export function DetailPane({ entry, pool, onBack }: Props) {
+export function DetailPane({ entry, pool, onClose }: Props) {
   return (
-    <article className="detail" aria-label="상세 정보">
-      {onBack && (
-        <button type="button" className="link back" onClick={onBack}>
-          뒤로
-        </button>
-      )}
-      <header>
+    <article className="detail" data-cat={entry.cat} aria-label="상세 정보">
+      <header className="plate">
         <ItemIcon path={entry.icon} cat={entry.cat} />
         <h2>{entry.name}</h2>
+        <button type="button" className="close" aria-label="상세 정보 닫기" onClick={onClose}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
       </header>
-      {entry.facts.length > 0 && (
-        <dl>
-          {entry.facts.map((f) => (
-            <div key={f.label}>
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </div>
+      <div className="body">
+        {entry.facts.length > 0 && (
+          <dl>
+            {entry.facts.map((f) => (
+              <div key={f.label} className={f.value.length > 9 ? 'long' : undefined}>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <div className={entry.sections.length > 1 || entry.sections[0]?.type === 'modPool' ? 'sections split' : 'sections'}>
+          {entry.sections.map((s, i) => (
+            <SectionView key={i} section={s} pool={pool} />
           ))}
-        </dl>
-      )}
-      {entry.sections.map((s, i) => (
-        <SectionView key={i} section={s} pool={pool} />
-      ))}
+        </div>
+      </div>
     </article>
   );
 }

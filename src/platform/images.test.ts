@@ -41,6 +41,12 @@ test('그림이 아닌 응답은 저장하지 않는다', async () => {
   expect(await storage.readBytes('images/Art/a.webp')).toBeNull();
 });
 
+test('원본에 없는 그림은 앱을 켜 둔 동안 다시 요청하지 않는다', async () => {
+  const load = createIconLoader(createMemoryStorage(), image('text/html', 404));
+  expect([await load('Art/a.webp'), await load('Art/a.webp')]).toEqual([null, null]);
+  expect(urls).toHaveLength(1);
+});
+
 test('인터넷에 다시 연결되면 실패했던 그림을 다시 받는다', async () => {
   let online = false;
   const f = image();

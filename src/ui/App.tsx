@@ -4,13 +4,15 @@ import type { CategoryId, Entry, ModPool } from '../data/types';
 import type { SearchClient } from '../search/client';
 import type { FilterState, Group, Row } from '../search/engine';
 import { ActionsContext, type Actions } from './context';
+import { CategoryBar } from './CategoryBar';
 import { DetailPane } from './DetailPane';
 import { FilterBar, NO_FILTERS } from './FilterBar';
 import { GlobalSearch, NoResult } from './GlobalSearch';
+import { Home } from './Home';
 import { optionId, ResultList } from './ResultList';
-import { Sidebar } from './Sidebar';
 import type { UpdateStatus } from './status';
 import { TermDialog } from './TermDialog';
+import { TopBar } from './TopBar';
 import { useNavigation } from './useNavigation';
 
 export interface AppProps {
@@ -23,6 +25,7 @@ export interface AppProps {
 }
 
 const DEBOUNCE_MS = 60;
+const SAMPLES = 4;
 
 export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppProps) {
   const { view, go, replace, back, canGoBack } = useNavigation();
@@ -36,6 +39,8 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
   const searchBox = useRef<HTMLInputElement>(null);
 
   const counts = useLatest(() => client.counts(), [client, revision]);
+  const isHome = !cat && !view.query.trim();
+  const samples = useLatest(() => pickSamples(client), [client, revision]);
   const options = useLatest(async () => cat && { cat, value: await client.options(cat) }, [client, revision, cat]);
   const groups = useLatest<Group[] | undefined>(
     async () => (cat ? undefined : client.global(query)),
@@ -54,6 +59,8 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
 
   const rows = found?.cat === cat ? found?.rows : undefined;
   const shown = selected && detail?.id === selected ? detail : undefined;
+  // 다음 항목을 읽는 동안에는 이전 내용을 남겨 화면이 깜박이지 않게 한다.
+  const pane = selected ? (shown ?? detail) : undefined;
 
   // 새 데이터에서 사라진 항목이면 선택만 푼다.
   useEffect(() => {
@@ -68,10 +75,11 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
         searchBox.current?.focus();
         searchBox.current?.select();
       }
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role=dialog]')) replace({ selected: undefined });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [replace]);
 
   const openEntry = useCallback(
     (id: string) => {
@@ -104,18 +112,12 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
 
   return (
     <ActionsContext.Provider value={actions}>
-      <div className={`app${selected ? ' has-detail' : ''}`} data-place={cat ? 'category' : 'global'}>
-        <Sidebar
-          place={place}
-          counts={counts}
-          status={status}
-          onGo={(p) => p !== place && go({ place: p, query: '', selected: undefined })}
-          onApplyUpdate={onApplyUpdate}
-        />
+      <div className={`app${selected ? ' has-detail' : ''}`} data-cat={place}>
+        <TopBar status={status} onApplyUpdate={onApplyUpdate} />
         <main>
           <div className="search">
-            {canGoBack && !shown?.entry && (
-              <button type="button" className="link back" onClick={back}>
+            {canGoBack && (
+              <button type="button" className="back" onClick={back}>
                 뒤로
               </button>
             )}
@@ -145,24 +147,37 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
               {rows && <p className="total">{rows.length.toLocaleString('ko')}개</p>}
               {rows && (rows.length ? <ResultList key={`list-${cat}`} rows={rows} selected={selected} onSelect={selectRow} /> : <NoResult />)}
             </>
+          ) : isHome ? (
+            <Home counts={counts} samples={samples} onOpen={(c) => go({ place: c })} />
           ) : (
             <GlobalSearch
-              query={view.query}
               groups={groups}
               onOpenCategory={(c) => go({ place: c, selected: undefined })}
               onOpenRow={(c, id) => go({ place: c, selected: id })}
             />
           )}
         </main>
-        {cat && (shown?.entry ? (
-          <DetailPane key={shown.id} entry={shown.entry} pool={shown.pool} onBack={canGoBack ? back : undefined} />
-        ) : (
-          <div className="detail placeholder">{!selected && <p>목록에서 항목을 고르면 상세 정보가 나타납니다.</p>}</div>
-        ))}
+        {pane?.entry && (
+          <DetailPane key={pane.id} entry={pane.entry} pool={pane.pool} onClose={() => replace({ selected: undefined })} />
+        )}
+        <CategoryBar place={place} onGo={(p) => p !== place && go({ place: p, query: '', selected: undefined })} />
         {term && <TermDialog key={term.id} entry={term} onClose={closeTerm} onOpen={() => openEntry(term.id)} />}
       </div>
     </ActionsContext.Provider>
   );
+}
+
+/** 첫 화면에 예로 보여 줄 항목을 카테고리마다 고르게 뽑는다. */
+async function pickSamples(client: SearchClient): Promise<Partial<Record<CategoryId, Row[]>>> {
+  const picked = CATEGORIES.map(async ({ id }) => {
+    const { rows } = await client.category(id, '', id === 'passives' ? { multi: { kind: ['핵심'] }, range: {} } : NO_FILTERS);
+    // 패시브 그림은 원본 사이트에 거의 없어서 이름으로 보여 준다.
+    const withIcon = id === 'passives' ? [] : rows.filter((r) => r.icon);
+    const from = withIcon.length ? withIcon : rows;
+    const size = Math.min(SAMPLES, from.length);
+    return [id, Array.from({ length: size }, (_, i) => ({ ...from[Math.floor(((i + 0.5) * from.length) / size)], ...(!withIcon.length && { icon: undefined }) }))] as const;
+  });
+  return Object.fromEntries(await Promise.all(picked));
 }
 
 function useDebounced(value: string): string {

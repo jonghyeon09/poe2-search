@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { CategoryId } from '../data/types';
 import { useActions } from './context';
+import type { View } from './useNavigation';
 
-/** 그림을 받을 수 없을 때 쓰는 종류별 기본 그림 (24×24) */
-const FALLBACK: Record<CategoryId, string> = {
+/** 카테고리를 나타내는 그림. 아이템 그림을 받을 수 없을 때에도 쓴다. (24×24) */
+const GLYPH: Record<View['place'], string> = {
+  global: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
   bases: 'M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z',
   mods: 'M4 7h10M18 7h2M4 12h2M10 12h10M4 17h8M16 17h4M14 5v4M6 10v4M12 15v4',
   gems: 'M8 4h8l4 5-8 11L4 9zM4 9h16M8 4l4 16 4-16',
@@ -13,6 +15,12 @@ const FALLBACK: Record<CategoryId, string> = {
   keywords: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h3',
   uniques: 'M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.4 9.3l6-.7z',
 };
+
+export const CategoryGlyph = ({ cat }: { cat: View['place'] }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={GLYPH[cat]} />
+  </svg>
+);
 
 export function ItemIcon({ path, cat }: { path?: string; cat: CategoryId }) {
   const { loadIcon } = useActions();
@@ -36,9 +44,7 @@ export function ItemIcon({ path, cat }: { path?: string; cat: CategoryId }) {
       {url ? (
         <img src={url} alt="" />
       ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={FALLBACK[cat]} />
-        </svg>
+        <CategoryGlyph cat={cat} />
       )}
     </span>
   );
