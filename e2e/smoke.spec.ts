@@ -62,3 +62,19 @@ test('좁은 창에서 방향키로 연 뒤 뒤로 가면 검색 결과로 돌�
   await expect(page.getByRole('searchbox')).toHaveValue('번개');
   await expect(page.getByRole('option', { name: /번개 화살/ })).toBeVisible();
 });
+
+test('Escape로 상세 정보를 닫아도 검색어가 남고, 뒤로 한 번에 이전 화면으로 간다', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation').getByRole('button', { name: /^스킬 젬/ }).click();
+  await page.getByRole('searchbox').fill('번개');
+  const detail = page.getByRole('article');
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole('option', { name: /번개 화살/ }).first().click();
+    await expect(detail).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(detail).toBeHidden();
+    await expect(page.getByRole('searchbox')).toHaveValue('번개');
+  }
+  await page.getByRole('button', { name: '뒤로' }).click();
+  await expect(page.getByRole('region', { name: '카테고리 고르기' })).toBeVisible();
+});

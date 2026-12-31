@@ -1,6 +1,7 @@
 import type { RawFiles } from '../data/sources';
 import type { Dataset } from '../data/types';
 import type { SearchEngine } from './engine';
+import { connect } from './rpc';
 
 type Async<T> = { [K in keyof T]: T[K] extends (...a: infer A) => infer R ? (...a: A) => Promise<R> : never };
 
@@ -10,30 +11,23 @@ export interface SearchClient extends Async<SearchEngine> {
   convert(raw: RawFiles, version: string): Promise<Dataset>;
 }
 
-const METHODS = ['load', 'convert', 'global', 'category', 'options', 'counts', 'entry', 'pool'] as const;
+const METHODS = ['load', 'global', 'category', 'options', 'counts', 'entry', 'pool'] as const;
 
 export function createSearchClient(
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  createConverter = () => new Worker(new URL('./convert-worker.ts', import.meta.url), { type: 'module' }),
 ): SearchClient {
-  const waiting = new Map<number, { resolve(v: any): void; reject(e: Error): void }>();
-  let next = 0;
-
-  worker.onmessage = ({ data }) => {
-    const call = waiting.get(data.n);
-    waiting.delete(data.n);
-    if ('error' in data) call?.reject(new Error(data.error));
-    else call?.resolve(data.value);
-  };
-  worker.onerror = (e) => {
-    for (const call of waiting.values()) call.reject(new Error(e.message));
-    waiting.clear();
-  };
-
-  const send = (name: string) => (...args: unknown[]) =>
-    new Promise((resolve, reject) => {
-      const n = next++;
-      waiting.set(n, { resolve, reject });
-      worker.postMessage({ n, name, args });
-    });
-  return Object.fromEntries(METHODS.map((m) => [m, send(m)])) as unknown as SearchClient;
+  const call = connect(worker);
+  return {
+    ...Object.fromEntries(METHODS.map((m) => [m, (...args: unknown[]) => call(m, args)])),
+    // 변환에는 몇 초가 걸리므로, 그동안 검색이 멈추지 않게 따로 만든 스레드에서 한다.
+    async convert(raw, version) {
+      const converter = createConverter();
+      try {
+        return await connect(converter)('convert', [raw, version]);
+      } finally {
+        converter.terminate();
+      }
+    },
+  } as SearchClient;
 }

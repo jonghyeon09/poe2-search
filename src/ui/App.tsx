@@ -28,7 +28,7 @@ const DEBOUNCE_MS = 60;
 const SAMPLES = 4;
 
 export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppProps) {
-  const { view, go, replace, back, canGoBack } = useNavigation();
+  const { view, go, replace, deselect, back, canGoBack } = useNavigation();
   const { place, selected } = view;
   const cat = place === 'global' ? undefined : place;
   const query = useDebounced(view.query);
@@ -64,8 +64,8 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
 
   // 새 데이터에서 사라진 항목이면 선택만 푼다.
   useEffect(() => {
-    if (shown && !shown.entry) replace({ selected: undefined });
-  }, [shown, replace]);
+    if (shown && !shown.entry) deselect();
+  }, [shown, deselect]);
 
   useEffect(() => searchBox.current?.focus(), []);
   useEffect(() => {
@@ -75,11 +75,15 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
         searchBox.current?.focus();
         searchBox.current?.select();
       }
-      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role=dialog]')) replace({ selected: undefined });
+      if (e.key === 'Escape' && selected && !e.isComposing && !e.defaultPrevented && !document.querySelector('[role=dialog]')) {
+        // 검색창의 기본 동작이 검색어까지 지우지 않게 한다.
+        e.preventDefault();
+        deselect();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [replace]);
+  }, [selected, deselect]);
 
   const openEntry = useCallback(
     (id: string) => {
@@ -158,7 +162,7 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
           )}
         </main>
         {pane?.entry && (
-          <DetailPane key={pane.id} entry={pane.entry} pool={pane.pool} onClose={() => replace({ selected: undefined })} />
+          <DetailPane key={pane.id} entry={pane.entry} pool={pane.pool} onClose={deselect} />
         )}
         <CategoryBar place={place} onGo={(p) => p !== place && go({ place: p, query: '', selected: undefined })} />
         {term && <TermDialog key={term.id} entry={term} onClose={closeTerm} onOpen={() => openEntry(term.id)} />}

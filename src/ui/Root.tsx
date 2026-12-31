@@ -33,8 +33,14 @@ export function Root({ client, storage, initial, loadIcon, fetch }: Props) {
   const apply = useCallback(async () => {
     const d = next.current;
     if (!d) return;
+    try {
+      await client.load(d);
+    } catch (e) {
+      console.warn('새 데이터를 적용하지 못했습니다', e);
+      setStatus((s) => ({ kind: 'failed', version: s.version }));
+      return;
+    }
     next.current = null;
-    await client.load(d);
     setRevision((r) => r + 1);
     setStatus({ kind: 'latest', version: d.gameVersion });
   }, [client]);

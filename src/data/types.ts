@@ -70,6 +70,7 @@ export interface ModPool {
   suffix: ModRef[];
 }
 
+/** 형식뿐 아니라 변환 결과가 달라질 때에도 올린다. 그래야 이전 앱이 변환해 저장한 데이터를 쓰지 않는다. */
 export const SCHEMA_VERSION = 1;
 
 export interface Dataset {

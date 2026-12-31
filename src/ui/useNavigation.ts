@@ -19,5 +19,15 @@ export function useNavigation() {
     setStack((s) => [...s.slice(0, -1), { ...s[s.length - 1], ...v }]);
   }, []);
   const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []);
-  return { view: stack[stack.length - 1], go, replace, back, canGoBack: stack.length > 1 };
+  /** 선택을 푼다. 바로 앞이 같은 목록이면 그 기록으로 돌아가서, 같은 화면이 기록에 쌓이지 않게 한다. */
+  const deselect = useCallback(() => {
+    setStack((s) => {
+      const now = s[s.length - 1];
+      const before = s[s.length - 2];
+      if (!now.selected) return s;
+      if (before && !before.selected && before.place === now.place && before.query === now.query) return s.slice(0, -1);
+      return [...s.slice(0, -1), { ...now, selected: undefined }];
+    });
+  }, []);
+  return { view: stack[stack.length - 1], go, replace, deselect, back, canGoBack: stack.length > 1 };
 }
