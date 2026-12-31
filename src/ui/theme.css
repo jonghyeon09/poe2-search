@@ -1,0 +1,508 @@
+:root {
+  color-scheme: dark;
+  --ground: #0b1414;
+  --panel: #172524;
+  --raised: #1e302e;
+  --chosen: #25403b;
+  --rule: #30484a;
+  --edge: #4b6660;
+  --ink: #ebe6d9;
+  --soft: #a9b8b2;
+  --accent: #8fd3bd;
+  --prefix: #9cc4f0;
+  --suffix: #f0a98c;
+  font: 15px/1.5 'IBM Plex Sans KR', sans-serif;
+  color: var(--ink);
+  background: var(--panel);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+small {
+  font-size: 13px;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.15fr);
+}
+.app[data-place='global'] {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+/* 왼쪽 카테고리 */
+.sidebar {
+  background: var(--ground);
+  padding: 18px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.sidebar h1 {
+  font: 700 19px/1.2 'Gowun Batang', serif;
+  padding: 0 10px;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+nav button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+nav button:hover {
+  background: var(--panel);
+}
+nav button[aria-current] {
+  background: var(--accent);
+  color: var(--ground);
+}
+nav button[aria-current] small {
+  color: inherit;
+}
+.status {
+  margin-top: auto;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.status .primary {
+  margin-top: 8px;
+}
+
+/* 단추와 조건 */
+.primary {
+  background: var(--accent);
+  color: var(--ground);
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 6px;
+}
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chip {
+  background: var(--chosen);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: var(--soft);
+  max-width: 100%;
+}
+.chip b {
+  color: var(--ink);
+  font-weight: 600;
+}
+button.chip:hover {
+  background: var(--rule);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px 0 0 18px;
+}
+main > * {
+  margin-right: 18px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.search input {
+  flex: 1;
+  background: #0f1a1a;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 16px;
+}
+.search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.search input::placeholder {
+  color: #93a59e;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.filter {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: 300px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px #0008;
+}
+.menu label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.menu label:hover {
+  background: var(--chosen);
+}
+input[type='checkbox'],
+input[type='range'] {
+  accent-color: var(--accent);
+}
+.range {
+  padding-block: 3px;
+}
+.range input {
+  width: 58px;
+  background: #0f1a1a;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 2px 4px 2px 8px;
+  color: var(--ink);
+}
+.total {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.empty {
+  padding: 28px 0;
+  color: var(--soft);
+  max-width: 60ch;
+}
+
+/* 목록 */
+.list,
+.groups {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 6px 0 0;
+  padding-right: 12px;
+}
+.groups {
+  padding-bottom: 24px;
+}
+.groups section {
+  margin-top: 14px;
+}
+.groups h2 {
+  font-size: 15px;
+}
+.groups h2 button {
+  font-weight: 600;
+  padding: 4px 10px;
+}
+.groups h2 button:hover {
+  color: var(--accent);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border-bottom: 1px solid #213533;
+  cursor: pointer;
+}
+.row:hover {
+  background: #1c2e2c;
+}
+.row[aria-selected='true'] {
+  background: var(--chosen);
+  border-radius: 6px;
+}
+.row-text {
+  flex: 1;
+}
+.row-text > * {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row-text b {
+  font-weight: 600;
+}
+.icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.icon svg {
+  width: 60%;
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* 상세 정보 */
+.detail {
+  background: var(--raised);
+  padding: 20px 22px 32px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+}
+.detail .back {
+  margin-bottom: 12px;
+}
+.detail header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.detail header .icon {
+  width: 76px;
+  height: 76px;
+}
+.detail h2,
+.dialog h2 {
+  font: 700 25px/1.25 'Gowun Batang', serif;
+}
+.detail dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 14px;
+}
+dt {
+  font-size: 13px;
+  color: var(--soft);
+}
+dd {
+  font-size: 17px;
+  font-weight: 600;
+}
+.detail section {
+  margin-top: 22px;
+}
+.detail h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.detail section p {
+  max-width: 68ch;
+}
+.detail section p + p {
+  margin-top: 4px;
+}
+.prefix h3 {
+  color: var(--prefix);
+}
+.suffix h3 {
+  color: var(--suffix);
+}
+.term {
+  text-decoration: underline dotted var(--accent);
+  text-underline-offset: 4px;
+}
+.term:hover,
+.mod:hover {
+  color: var(--accent);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.links .chip {
+  color: var(--ink);
+}
+.level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.level b {
+  min-width: 2ch;
+}
+.level input {
+  flex: 1;
+  max-width: 320px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--soft);
+  text-align: start;
+  padding: 4px 0;
+}
+td {
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+  vertical-align: top;
+}
+th + th,
+td + td {
+  padding-left: 14px;
+}
+th:last-child,
+td:last-child,
+.prefix th:nth-child(2),
+.prefix td:nth-child(2),
+.suffix th:nth-child(2),
+.suffix td:nth-child(2) {
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* 용어 설명 창 */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #0b1414b3;
+}
+.dialog {
+  width: min(520px, 100%);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 22px;
+  background: var(--raised);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.dialog p {
+  margin-top: 8px;
+}
+.dialog footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+}
+
+/* 좁은 창: 상세 정보가 목록을 대신한다 */
+@media (max-width: 899px) {
+  .app,
+  .app[data-place='global'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sidebar {
+    padding: 10px 12px 8px;
+    gap: 6px;
+  }
+  .sidebar h1 {
+    display: none;
+  }
+  .status {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+  }
+  .status .primary {
+    margin: 0;
+  }
+  nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  nav button {
+    flex: none;
+  }
+  .placeholder,
+  .has-detail main {
+    display: none;
+  }
+}
+.fatal {
+  margin: 28px;
+}
