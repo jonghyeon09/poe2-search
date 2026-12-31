@@ -1,4 +1,4 @@
-import { EXCLUDED_ITEM_CLASSES, isUsableName } from '../exclusions';
+import { EXCLUDED_ITEM_CLASSES, isPlaceholder, isUsableName } from '../exclusions';
 import type { RawFiles } from '../sources';
 import { parseRich, plain } from '../text';
 import type { Rich } from '../types';
@@ -7,11 +7,13 @@ export function iconPath(dds: string | null | undefined): string | undefined {
   return dds?.endsWith('.dds') ? dds.replace(/\.dds$/, '.webp') : undefined;
 }
 
-/** 문구를 줄마다 나누고 빈 줄은 버린다. */
+/** 문구를 줄마다 나누고 빈 줄과 개발용 줄은 버린다. */
 export function richLines(raw: string | null | undefined): Rich[] {
   return (raw ?? '')
     .split(/\r?\n/)
-    .map((l) => parseRich(l.trim()))
+    .map((l) => l.trim())
+    .filter((l) => !isPlaceholder(l))
+    .map(parseRich)
     .filter((l) => l.length > 0);
 }
 

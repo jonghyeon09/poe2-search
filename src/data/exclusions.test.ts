@@ -12,5 +12,6 @@ test('한글 이름은 사용한다', () => {
 
 test('이전 게임에서 남은 종류는 제외하고 장비는 남긴다', () => {
   expect(EXCLUDED_ITEM_CLASSES.has('HeistContract')).toBe(true);
+  expect(EXCLUDED_ITEM_CLASSES.has('SentinelDrone')).toBe(true);
   expect(EXCLUDED_ITEM_CLASSES.has('Gloves')).toBe(false);
 });

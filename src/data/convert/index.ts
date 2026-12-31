@@ -1,0 +1,64 @@
+import type { RawFiles } from '../sources';
+import { type Dataset, type Entry, type ModPool, type Rich, SCHEMA_VERSION, type Section } from '../types';
+import { convertAreas } from './areas';
+import { convertAugments } from './augments';
+import { convertBases } from './bases';
+import { convertGems } from './gems';
+import { convertKeywords } from './keywords';
+import { mergeIdentical } from './merge';
+import { convertMods } from './mods';
+import { convertPassives } from './passives';
+import { convertUniques } from './uniques';
+
+export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
+  const mods = convertMods(raw);
+  const { entries, redirects } = mergeIdentical([
+    ...convertBases(raw, mods.poolByBase),
+    ...mods.entries,
+    ...convertGems(raw),
+    ...convertAugments(raw),
+    ...convertPassives(raw),
+    ...convertAreas(raw),
+    ...convertKeywords(raw),
+    ...convertUniques(raw),
+  ]);
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const resolve = (id: string) => redirects[id] ?? id;
+
+  /** 설명이 있는 용어만 누를 수 있게 남긴다. */
+  const rich = (r: Rich): Rich =>
+    r.map(({ t, k }) => {
+      const id = k && resolve(`keywords:${k}`);
+      return id && byId.has(id) ? { t, k: id.slice('keywords:'.length) } : { t };
+    });
+
+  const section = (s: Section): Section[] => {
+    switch (s.type) {
+      case 'text':
+        return [{ ...s, lines: s.lines.map(rich) }];
+      case 'levels':
+        return [{ ...s, levels: s.levels.map((l) => ({ ...l, lines: l.lines.map(rich) })) }];
+      case 'tiers':
+        return [{ ...s, tiers: s.tiers.map((t) => ({ ...t, text: rich(t.text) })) }];
+      case 'links': {
+        const ids = new Set(s.links.map((l) => resolve(l.id)).filter((id) => byId.has(id)));
+        return ids.size ? [{ ...s, links: [...ids].map((id) => ({ id, label: byId.get(id)!.name })) }] : [];
+      }
+      case 'modPool':
+        return [s];
+    }
+  };
+
+  const pools: Record<string, ModPool> = {};
+  for (const [id, pool] of Object.entries(mods.pools)) {
+    const refs = (list: ModPool['prefix']) => list.map((r) => ({ ...r, id: resolve(r.id), text: rich(r.text) }));
+    pools[id] = { prefix: refs(pool.prefix), suffix: refs(pool.suffix) };
+  }
+
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    gameVersion,
+    entries: entries.map((e): Entry => ({ ...e, sections: e.sections.flatMap(section) })),
+    pools,
+  };
+}
