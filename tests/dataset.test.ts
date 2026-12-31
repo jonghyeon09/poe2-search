@@ -53,3 +53,19 @@ test('검증을 통과하고 거대한 미트의 옵션 수가 맞는다', () =>
   const pool = d.pools[(s as { poolId: string }).poolId];
   expect([pool.prefix.length, pool.suffix.length]).toEqual([10, 17]);
 });
+
+test('이름이 같은 항목은 둘째 줄로 구분된다', () => {
+  const groups = new Map<string, string[]>();
+  for (const e of d.entries) {
+    const key = [e.cat, e.name, e.sub].join('|');
+    groups.set(key, [...(groups.get(key) ?? []), e.id]);
+  }
+  expect([...groups].filter(([, same]) => same.length > 1)).toEqual([]);
+});
+
+test('핵심 정보가 비지 않는다', () => {
+  const bow = d.entries.find((e) => e.cat === 'gems' && e.name === '번개 화살')!;
+  expect(visible(bow)).toContain('공격 피해 기본의 153%');
+  const empty = d.entries.filter((e) => e.cat === 'passives' && !e.sections.length && e.facts.every((f) => ['종류', '전직'].includes(f.label)));
+  expect(empty.map((e) => e.name).filter((n) => !/주얼|홈/.test(n))).toEqual([]);
+});

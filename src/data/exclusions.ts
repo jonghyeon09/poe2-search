@@ -39,3 +39,39 @@ export const EXCLUDED_ITEM_CLASSES: ReadonlySet<string> = new Set([
   'UncutSupportGem_OLD',
   'UncutReservationGem_OLD',
 ]);
+
+/** 이전 게임의 아이템만 모여 있는 폴더 */
+const LEGACY_FOLDER = new RegExp(
+  '^Metadata/Items/(' +
+    [
+      'Scarabs', 'AtlasExiles', 'Classic', 'Heist', 'Masters', 'MicrotransactionCurrency', 'UniqueFragments',
+      'Currency/Bestiary', 'Currency/ScoutingReports', 'MapFragments/Maven', 'MapFragments/Primordial',
+      'QuestItems/Act11', 'QuestItems/Hellscape', 'QuestItems/MapUpgrades', 'QuestItems/ShaperMemoryFragments',
+    ].join('|') +
+    ')/',
+);
+
+/** 지금 게임의 아이템과 같은 폴더에 섞여 있는 이전 게임의 아이템 */
+const LEGACY_NAME = new RegExp(
+  '^(Currency)?(' +
+    [
+      // 화폐
+      'PassiveRefund', 'AtlasPassiveRefund', 'ConvertToNormal', 'RerollMagic(Shard)?', 'RerollSocket(Colours|Links)', 'RerollImplicit',
+      'RerollDefences', 'Imprint(Orb)?', 'PerandusCoin', 'SilverCoin', 'Itemised(Prophecy|CapturedMonster|SextantModifier|Temple)', 'Itemise(CapturedMonster|SextantModifier)', '(Rhoa|Vulture|Toucan|Kiwi|Peacock)Feather',
+      'Reroll(Skill|Support)QualityType', 'AddAtlasMod.*', 'SealMap.*', 'RespecShapersOrb', 'UpgradeToRareAndSetSockets(Shard)?',
+      'RerollMapType(Shard)?', 'UpgradeMapTier(Shard)?', 'StrongboxQuality.*', 'RerollUnique(Shard)?', 'IncursionVial.*',
+      'DelveCrafting.*', 'HarbingerBlessing.*', 'AddGemExperience', 'RitualSplinter', 'RitualStone', 'Eldritch.*', 'ConflictOrb',
+      'UpgradeInfluenceMod', 'EnkindlingOrb', 'InstillingOrb', 'Hellscape.*', 'ExtractOil', 'HarvestSeed.*', 'Heist.*',
+      'BreachUpgradeUnique.*', 'Breach(Fire|Cold|Lightning|Physical|Chaos)Shard', 'Legion.*',
+      // 지도 조각과 열쇠
+      'VaalFragments?\\d.*', 'ProphecyFragment.*', '(Uber)?(Elder|Shaper|Sirus)Fragment.*', 'FragmentPantheonFlask',
+      'BreachFragment(Fire|Cold|Lightning|Physical|Chaos)\\d*', 'OfferingToTheGoddess.*', 'MavenKey.*', 'HarvestBossKey', 'WildwoodFragment',
+      'RitualFragment', 'ClassicVaultKey', '340VaultKey', 'VoidbornVaultKey', 'Uber.*VaultKey',
+      // 퀘스트
+      'ShaperKey', 'AtlasSkillBookElder',
+    ].join('|') +
+    ')$',
+);
+
+/** 데이터에 남아 있지만 POE2에서 쓰지 않는 이전 게임의 아이템인지 판단한다. */
+export const isLegacyItem = (id: string): boolean => LEGACY_FOLDER.test(id) || LEGACY_NAME.test(id.slice(id.lastIndexOf('/') + 1));

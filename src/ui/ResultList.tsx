@@ -21,6 +21,14 @@ export function ResultList({ rows, selected, onSelect }: { rows: Row[]; selected
     if (index >= 0) virtual.scrollToIndex(index, { align: 'auto' });
   }, [index, virtual]);
 
+  // 검색어나 조건이 바뀌면 가장 알맞은 결과부터 보여 준다.
+  const first = useRef(rows);
+  useEffect(() => {
+    if (first.current === rows) return;
+    first.current = rows;
+    if (index < 0 && scroller.current) scroller.current.scrollTop = 0;
+  }, [rows, index]);
+
   return (
     <div ref={scroller} className="list" role="listbox" id="results" aria-label="검색 결과">
       <div style={{ height: virtual.getTotalSize(), position: 'relative' }} role="presentation">

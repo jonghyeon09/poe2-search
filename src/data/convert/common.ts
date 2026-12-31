@@ -1,4 +1,4 @@
-import { EXCLUDED_ITEM_CLASSES, isPlaceholder, isUsableName } from '../exclusions';
+import { EXCLUDED_ITEM_CLASSES, isLegacyItem, isPlaceholder, isUsableName } from '../exclusions';
 import type { RawFiles } from '../sources';
 import { parseRich, plain } from '../text';
 import type { Rich } from '../types';
@@ -26,7 +26,7 @@ export function className(raw: RawFiles, itemClass: string): string | undefined 
 
 export function isUsableItem(raw: RawFiles, id: string): boolean {
   const item = raw.base_items[id];
-  return !!item && isUsableName(item.name) && className(raw, item.item_class) !== undefined;
+  return !!item && !isLegacyItem(id) && isUsableName(item.name) && className(raw, item.item_class) !== undefined;
 }
 
 export const unique = <T>(list: Iterable<T>): T[] => [...new Set(list)];

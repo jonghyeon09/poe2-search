@@ -25,3 +25,31 @@ for (const width of [1280, 480]) {
     await expect(page.getByRole('heading', { name: '거대한 미트' })).toBeVisible();
   });
 }
+
+test('검색어를 바꾸면 목록이 처음으로 돌아가고, 누른 뒤에도 방향키가 동작한다', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation').getByRole('button', { name: /^아이템 옵션/ }).click();
+  await page.getByRole('searchbox').fill('피해');
+  const list = page.getByRole('listbox');
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await list.evaluate((e) => (e.scrollTop = 1000));
+  await page.getByRole('searchbox').fill('저항');
+  await expect.poll(() => list.evaluate((e) => e.scrollTop)).toBe(0);
+
+  await page.getByRole('option').first().click();
+  await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
+});
+
+test('좁은 창에서 방향키로 연 뒤 뒤로 가면 검색 결과로 돌아온다', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 800 });
+  await page.goto('/');
+  await page.getByRole('navigation').getByRole('button', { name: /^스킬 젬/ }).click();
+  await page.getByRole('searchbox').fill('번개');
+  await expect(page.getByRole('option', { name: /번개 화살/ })).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.getByRole('button', { name: '뒤로' }).click();
+  await expect(page.getByRole('searchbox')).toHaveValue('번개');
+  await expect(page.getByRole('option', { name: /번개 화살/ })).toBeVisible();
+});

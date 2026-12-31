@@ -13,7 +13,7 @@ import type { Dataset } from './data/types';
 import { createIconLoader } from './platform/images';
 import { createMemoryStorage } from './platform/storage';
 import { createTauriStorage } from './platform/tauri-storage';
-import { loadCurrent } from './platform/updater';
+import { openCurrent } from './platform/updater';
 import { createSearchClient } from './search/client';
 import { Root } from './ui/Root';
 
@@ -22,8 +22,7 @@ async function start() {
   const request: typeof fetch = (...args) => window.fetch(...args);
   const bundled: Dataset = await (await fetch('/data/dataset.json')).json();
   const client = createSearchClient();
-  const initial = await loadCurrent(storage, bundled);
-  await client.load(initial);
+  const initial = await openCurrent(storage, bundled, client.load);
   root.render(
     <Root client={client} storage={storage} initial={initial} loadIcon={createIconLoader(storage, request)} fetch={request} />,
   );

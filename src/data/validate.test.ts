@@ -27,6 +27,6 @@ test('비어 있는 카테고리와 다른 형식을 거부한다', () => {
   expect(validateDataset({ ...dataset(), schemaVersion: 0 })).toHaveLength(1);
 });
 
-test.each([null, 'x', {}, { schemaVersion: SCHEMA_VERSION, entries: 3 }])('데이터가 아닌 값 %j을 오류 없이 거부한다', (v) => {
+test.each([null, 'x', {}, { schemaVersion: SCHEMA_VERSION, entries: 3 }, { ...dataset(), pools: null }])('데이터가 아닌 값 %j을 오류 없이 거부한다', (v) => {
   expect(validateDataset(v as unknown as Dataset).length).toBeGreaterThan(0);
 });

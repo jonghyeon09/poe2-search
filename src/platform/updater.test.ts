@@ -2,7 +2,7 @@ import { CATEGORIES } from '../data/categories';
 import { type Dataset, SCHEMA_VERSION } from '../data/types';
 import type { UpdateStatus } from '../ui/status';
 import { createMemoryStorage, type Storage } from './storage';
-import { checkForUpdate, compareVersions, loadCurrent } from './updater';
+import { checkForUpdate, compareVersions, loadCurrent, openCurrent } from './updater';
 
 const dataset = (gameVersion: string, size = 2, schemaVersion = SCHEMA_VERSION): Dataset => ({
   schemaVersion,
@@ -60,6 +60,20 @@ describe('저장된 데이터 읽기', () => {
     const s = { ...createMemoryStorage(), readText: () => Promise.reject(new Error('권한 없음')) };
     expect(await loadCurrent(s, bundled)).toBe(bundled);
   });
+});
+
+test('저장된 데이터로 검색을 준비하지 못하면 앱에 든 데이터로 켠다', async () => {
+  const loaded: string[] = [];
+  const load = async (d: Dataset) => {
+    loaded.push(d.gameVersion);
+    if (d !== bundled) throw new Error('항목이 손상됨');
+  };
+  expect(await openCurrent(await stored(dataset('1.0.10')), bundled, load)).toBe(bundled);
+  expect(loaded).toEqual(['1.0.10', '1.0.9']);
+});
+
+test('앱에 든 데이터도 읽지 못하면 오류를 알린다', async () => {
+  await expect(openCurrent(createMemoryStorage(), bundled, () => Promise.reject(new Error('손상')))).rejects.toThrow('손상');
 });
 
 describe('새 데이터 확인', () => {

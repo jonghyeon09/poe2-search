@@ -19,7 +19,7 @@ const COSTS: Record<string, string> = {
 const round = (n: number) => String(Math.round(n * 100) / 100);
 const line = (t: string): Rich => [{ t }];
 
-/** 소모값, 점유, 재사용 대기시간 */
+/** 소모값, 점유, 재사용 대기시간, 공격 속도 */
 function costLines(level: any): Rich[] {
   const lines: Rich[] = [];
   for (const [key, value] of Object.entries<number>(level?.costs ?? {})) {
@@ -28,10 +28,17 @@ function costLines(level: any): Rich[] {
   }
   if (level?.reservations?.spirit > 0) lines.push(line(`정신력 점유 ${level.reservations.spirit}`));
   if (level?.cooldown > 0) lines.push(line(`재사용 대기시간 ${round(level.cooldown / 1000)}초`));
+  if (level?.attack_speed_multiplier) lines.push(line(`공격 속도 기본의 ${100 + level.attack_speed_multiplier}%`));
   return lines;
 }
 
-const statLines = (part: any): Rich[] => Object.values<string>(part?.stat_text ?? {}).flatMap(richLines);
+/** 피해 배율과 치명타 확률, 효과 문구 */
+function statLines(part: any): Rich[] {
+  const lines: Rich[] = [];
+  if (part?.damage_multiplier > 0) lines.push(line(`공격 피해 기본의 ${round(part.damage_multiplier)}%`));
+  if (part?.crit_chance > 0) lines.push(line(`치명타 확률 ${round(part.crit_chance / 100)}%`));
+  return [...lines, ...Object.values<string>(part?.stat_text ?? {}).flatMap(richLines)];
+}
 
 /** 모든 레벨에 같은 문구가 있으면 레벨을 나누지 않는다. */
 function levelSection(title: string, perLevel: Record<string, any>, toLines: (v: any) => Rich[]): Section[] {

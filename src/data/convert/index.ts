@@ -3,6 +3,7 @@ import { type Dataset, type Entry, type ModPool, type Rich, SCHEMA_VERSION, type
 import { convertAreas } from './areas';
 import { convertAugments } from './augments';
 import { convertBases } from './bases';
+import { distinguish } from './distinguish';
 import { convertGems } from './gems';
 import { convertKeywords } from './keywords';
 import { mergeIdentical } from './merge';
@@ -12,7 +13,7 @@ import { convertUniques } from './uniques';
 
 export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
   const mods = convertMods(raw);
-  const { entries, redirects } = mergeIdentical([
+  let { entries, redirects } = mergeIdentical([
     ...convertBases(raw, mods.poolByBase),
     ...mods.entries,
     ...convertGems(raw),
@@ -22,8 +23,8 @@ export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
     ...convertKeywords(raw),
     ...convertUniques(raw),
   ]);
-  const byId = new Map(entries.map((e) => [e.id, e]));
-  const resolve = (id: string) => redirects[id] ?? id;
+  let byId = new Map(entries.map((e) => [e.id, e]));
+  const resolve = (id: string): string => (id in redirects ? resolve(redirects[id]) : id);
 
   /** 설명이 있는 용어만 누를 수 있게 남긴다. */
   const rich = (r: Rich): Rich =>
@@ -49,6 +50,16 @@ export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
     }
   };
 
+  // 연결 대상이 합쳐지면서 내용이 같아진 항목이 더 없을 때까지 합친다.
+  for (;;) {
+    const merged = mergeIdentical(entries.map((e): Entry => ({ ...e, sections: e.sections.flatMap(section) })));
+    const done = merged.entries.length === entries.length;
+    entries = merged.entries;
+    byId = new Map(entries.map((e) => [e.id, e]));
+    redirects = { ...redirects, ...merged.redirects };
+    if (done) break;
+  }
+
   const pools: Record<string, ModPool> = {};
   for (const [id, pool] of Object.entries(mods.pools)) {
     const refs = (list: ModPool['prefix']) => list.map((r) => ({ ...r, id: resolve(r.id), text: rich(r.text) }));
@@ -58,7 +69,7 @@ export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
   return {
     schemaVersion: SCHEMA_VERSION,
     gameVersion,
-    entries: entries.map((e): Entry => ({ ...e, sections: e.sections.flatMap(section) })),
+    entries: distinguish(entries),
     pools,
   };
 }

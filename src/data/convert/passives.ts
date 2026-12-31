@@ -15,8 +15,14 @@ export function convertPassives(raw: RawFiles): Entry[] {
     return isUsableName(name) ? plain(name) : undefined;
   };
 
-  const passives = Object.entries<any>(raw['passive_skill_trees/Default'].passives)
-    .filter(([, p]) => isUsableName(p.name) && !p.is_icon_only && (!p.ascendancy || ascendancyName(p.ascendancy)))
+  const nodes = raw['passive_skill_trees/Default'].passives;
+  /** 직업의 시작 지점처럼 이름만 있고 보여 줄 정보가 없는 자리 */
+  const options = new Set(Object.values<any>(nodes).flatMap((p) => (p.variants ?? []).map(String)));
+  const isEmpty = (id: string, p: any) =>
+    !options.has(id) && !Object.keys(p.stats ?? {}).length && !p.variants?.length && !p.granted_skill && !p.is_jewel_socket && !(p.skill_points > 0) && !(p.weapon_set_points > 0);
+
+  const passives = Object.entries<any>(nodes)
+    .filter(([id, p]) => isUsableName(p.name) && !p.is_icon_only && !p.is_ascendancy_starting_node && !isEmpty(id, p) && (!p.ascendancy || ascendancyName(p.ascendancy)))
     .map(([id, p]): Entry => {
       const kind = p.is_keystone ? '핵심' : p.is_notable ? '주요' : '일반';
       const ascendancy = p.ascendancy && ascendancyName(p.ascendancy);
@@ -28,6 +34,10 @@ export function convertPassives(raw: RawFiles): Entry[] {
       if (lines.length) sections.push({ type: 'text', title: '효과', lines });
       if (granted) {
         sections.push({ type: 'links', title: '부여하는 스킬', links: [{ id: `gems:${p.granted_skill}`, label: granted }] });
+      }
+      if (p.variants?.length) {
+        const links = (p.variants as number[]).map((v) => ({ id: `passives:${v}`, label: plain(nodes[v]?.name ?? '') }));
+        sections.push({ type: 'links', title: '선택지', links });
       }
       if (flavour.length) sections.push({ type: 'text', title: '이야기', lines: flavour });
 
@@ -43,6 +53,8 @@ export function convertPassives(raw: RawFiles): Entry[] {
         facts: [
           { label: '종류', value: kind },
           ...(ascendancy ? [{ label: '전직', value: ascendancy }] : []),
+          ...(p.skill_points > 0 ? [{ label: '패시브 포인트', value: `+${p.skill_points}` }] : []),
+          ...(p.weapon_set_points > 0 ? [{ label: '무기 세트 패시브 포인트', value: `+${p.weapon_set_points}` }] : []),
         ],
         sections,
       };

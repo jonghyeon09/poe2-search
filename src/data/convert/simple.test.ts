@@ -18,6 +18,7 @@ describe('스킬 젬', () => {
       arc: gem({ recommended_supports: ['sup', 'wip'] }),
       sup: gem({ base_item: { display_name: '연쇄 I' }, gem_type: 'support', color: 'g', support_text: '[Projectile|투사체]에 적용됩니다.', grants_skills: ['Sup'] }),
       wip: gem({ base_item: { display_name: 'WIP' } }),
+      bow: gem({ base_item: { display_name: '번개 화살' }, grants_skills: ['Bow'] }),
       spirit: gem({ base_item: { display_name: '화신' }, gem_type: 'spirit', color: 'w', grants_skills: ['Buff'] }),
     },
     skills: {
@@ -33,6 +34,14 @@ describe('스킬 젬', () => {
         ],
       },
       Sup: { per_level: { '1': {} }, static: { cost_multiplier: 120 }, stat_sets: [{ per_level: { '1': {} }, static: { stat_text: { a: '연쇄 +1회' } } }] },
+      Bow: {
+        per_level: { '1': { costs: { Mana: 6 } } },
+        static: { attack_speed_multiplier: -15 },
+        stat_sets: [
+          { per_level: { '1': { damage_multiplier: 80, crit_chance: 700 }, '10': { damage_multiplier: 153 } }, static: {} },
+          { label: ['Beam', '광선', true], per_level: {}, static: { damage_multiplier: 60, crit_chance: 500 } },
+        ],
+      },
       Buff: { active_skill: { description: '' }, per_level: { '1': { reservations: { spirit: 30 } } }, static: {}, stat_sets: [] },
     },
   };
@@ -44,6 +53,7 @@ describe('스킬 젬', () => {
     expect(entries.map((e) => [e.id, e.facets.type[0], e.facets.color[0]])).toEqual([
       ['gems:arc', '액티브', '파랑'],
       ['gems:sup', '보조', '초록'],
+      ['gems:bow', '액티브', '파랑'],
       ['gems:spirit', '정신력', '흰색'],
     ]);
   });
@@ -72,6 +82,16 @@ describe('스킬 젬', () => {
     const spirit = entries.find((e) => e.id === 'gems:spirit')!;
     const s = spirit.sections.find((x) => x.type === 'levels')!;
     expect(s.type === 'levels' && s.levels[0].lines.map(richToText)).toEqual(['정신력 점유 30']);
+  });
+
+  test('공격 피해 배율과 치명타 확률, 공격 속도를 보여 준다', () => {
+    const [fixed, levels, beam] = entries.find((e) => e.id === 'gems:bow')!.sections;
+    expect(texts(fixed)).toEqual(['공격 속도 기본의 85%']);
+    expect(levels.type === 'levels' && levels.levels.map((l) => l.lines.map(richToText))).toEqual([
+      ['마나 소모 6', '공격 피해 기본의 80%', '치명타 확률 7%'],
+      ['공격 피해 기본의 153%'],
+    ]);
+    expect(texts(beam)).toEqual(['공격 피해 기본의 60%', '치명타 확률 5%']);
   });
 
   test('추천 보조 젬을 연결한다', () => {
@@ -118,6 +138,10 @@ describe('지역', () => {
     expect(convert('MapHideoutShoreline_Claimable', { act: 4 }).facets).toEqual({ kind: ['은신처'] });
     expect(convert('G1_1', {}).facets).toEqual({ kind: ['일반'], act: ['1막'] });
     expect(convert('ExpeditionLogBook_Reef', { act: 10 }).facets).toEqual({ kind: ['일반'] });
+  });
+
+  test('플레이어가 가지 않는 화면은 뺀다', () => {
+    for (const id of ['Design_Lite', 'Programming', 'G_login', 'CharacterSelect', 'CurrentTown']) expect(convert(id, {}).id).toBe('areas:G1_2');
   });
 
   test('순간이동 장치와 연결된 지역을 보여 준다', () => {

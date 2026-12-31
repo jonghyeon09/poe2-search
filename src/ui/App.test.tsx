@@ -175,3 +175,33 @@ test('늦게 끝난 이전 검색이 새 결과를 덮지 않는다', async () =
   await act(async () => release());
   expect(screen.queryByRole('region', { name: '스킬 젬' })).toBeNull();
 });
+
+test('목록을 누른 뒤에도 방향키로 옮길 수 있다', async () => {
+  open();
+  await goto('스킬 젬');
+  await userEvent.click(await screen.findByRole('option', { name: /번개 1/ }));
+  await userEvent.keyboard('{ArrowDown}');
+  await heading('번개 2');
+});
+
+test('방향키로 고른 뒤 뒤로 가면 검색 결과로 돌아온다', async () => {
+  open();
+  await goto('스킬 젬');
+  await userEvent.type(box(), '번개');
+  await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(7));
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+  await heading('번개 1');
+  await userEvent.click(screen.getByRole('button', { name: '뒤로' }));
+  expect(box()).toHaveValue('번개');
+  expect(screen.getAllByRole('option')).toHaveLength(7);
+});
+
+test('검색어를 바꾸면 목록의 처음부터 보여 준다', async () => {
+  open();
+  await goto('스킬 젬');
+  const list = await screen.findByRole('listbox');
+  await screen.findAllByRole('option');
+  list.scrollTop = 300;
+  await userEvent.type(box(), '번개');
+  await waitFor(() => expect(list.scrollTop).toBe(0));
+});

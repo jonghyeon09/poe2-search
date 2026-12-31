@@ -86,13 +86,20 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
   );
   const closeTerm = useCallback(() => setTerm(undefined), []);
 
+  function selectRow(id: string) {
+    // 누른 뒤에도 방향키로 계속 옮길 수 있게 한다.
+    searchBox.current?.focus();
+    if (id !== selected) go({ selected: id });
+  }
+
   function onArrow(e: KeyboardEvent) {
     if (e.nativeEvent.isComposing || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !rows?.length) return;
     e.preventDefault();
     const step = e.key === 'ArrowDown' ? 1 : -1;
     const at = rows.findIndex((r) => r.id === selected);
     const next = at < 0 ? 0 : Math.min(rows.length - 1, Math.max(0, at + step));
-    replace({ selected: rows[next].id });
+    // 처음 고를 때는 검색 결과를 기록에 남겨, 뒤로 가면 돌아올 수 있게 한다.
+    (at < 0 ? go : replace)({ selected: rows[next].id });
   }
 
   return (
@@ -136,7 +143,7 @@ export function App({ client, loadIcon, status, revision, onApplyUpdate }: AppPr
                 onChange={(f) => setFilters((all) => ({ ...all, [cat]: f }))}
               />
               {rows && <p className="total">{rows.length.toLocaleString('ko')}개</p>}
-              {rows && (rows.length ? <ResultList key={`list-${cat}`} rows={rows} selected={selected} onSelect={(id) => id !== selected && go({ selected: id })} /> : <NoResult />)}
+              {rows && (rows.length ? <ResultList key={`list-${cat}`} rows={rows} selected={selected} onSelect={selectRow} /> : <NoResult />)}
             </>
           ) : (
             <GlobalSearch

@@ -10,7 +10,7 @@ export function countByCategory(d: Dataset): Record<CategoryId, number> {
 /** 데이터를 써도 되는지 확인하고 문제를 설명하는 글을 돌려준다. */
 export function validateDataset(next: Dataset, prev?: Dataset): string[] {
   if (next?.schemaVersion !== SCHEMA_VERSION) return ['데이터 형식의 버전이 다릅니다'];
-  if (!Array.isArray(next.entries) || typeof next.pools !== 'object' || typeof next.gameVersion !== 'string') {
+  if (!Array.isArray(next.entries) || !next.pools || typeof next.pools !== 'object' || typeof next.gameVersion !== 'string') {
     return ['데이터의 구조가 올바르지 않습니다'];
   }
   const counts = countByCategory(next);

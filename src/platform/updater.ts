@@ -31,6 +31,21 @@ export async function loadCurrent(s: Storage, bundled: Dataset): Promise<Dataset
   }
 }
 
+/** 데이터를 읽어 검색을 준비한다. 저장된 데이터의 내용이 손상되었으면 앱에 든 데이터를 쓴다. */
+export async function openCurrent(s: Storage, bundled: Dataset, load: (d: Dataset) => Promise<void>): Promise<Dataset> {
+  const current = await loadCurrent(s, bundled);
+  if (current !== bundled) {
+    try {
+      await load(current);
+      return current;
+    } catch (e) {
+      console.warn('저장된 데이터가 손상되어 기본 데이터를 사용합니다', e);
+    }
+  }
+  await load(bundled);
+  return bundled;
+}
+
 const isNetworkError = (e: unknown) => e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
 
 /** 새 데이터가 있으면 받아서 저장하고 돌려준다. 문제가 생기면 저장된 데이터를 그대로 둔다. */

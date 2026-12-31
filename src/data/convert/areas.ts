@@ -6,9 +6,12 @@ import type { Entry } from '../types';
 /** 10 이상은 본편의 막이 아니라 최종 콘텐츠에 쓰는 값이다. */
 const LAST_ACT = 9;
 
+/** 지역처럼 저장되어 있지만 플레이어가 가지 않는 화면과 개발용 지역 */
+const NOT_AREAS = new Set(['Design_Lite', 'Programming', 'G_login', 'CharacterSelect', 'CurrentTown']);
+
 export function convertAreas(raw: RawFiles): Entry[] {
   return Object.entries<any>(raw.world_areas)
-    .filter(([, a]) => isUsableName(a.name))
+    .filter(([id, a]) => isUsableName(a.name) && !NOT_AREAS.has(id))
     .map(([id, a]): Entry => {
       const kind = a.tags.includes('map') ? '지도' : a.is_town ? '마을' : id.includes('Hideout') ? '은신처' : '일반';
       const inStory = (kind === '마을' || kind === '일반') && a.act >= 1 && a.act <= LAST_ACT;
