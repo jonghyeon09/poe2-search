@@ -1,6 +1,6 @@
 [package]
 name = "poe2-search"
-version = "0.1.0"
+version = "0.2.0"
 description = "POE2 정보 검색"
 authors = ["jonghyeon09"]
 edition = "2024"
