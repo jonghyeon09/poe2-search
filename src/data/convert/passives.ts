@@ -9,10 +9,11 @@ export function convertPassives(raw: RawFiles): Entry[] {
   const render = createStatRenderer(
     [raw['stat_translations/passive_skill_stat_descriptions'], raw['stat_translations/stat_descriptions']],
     raw.stat_value_handlers,
+    raw.lang,
   );
   const ascendancyName = (id: string): string | undefined => {
     const name = raw.ascendancies[id]?.name;
-    return isUsableName(name) ? plain(name) : undefined;
+    return isUsableName(name, raw.lang) ? plain(name) : undefined;
   };
 
   const nodes = raw['passive_skill_trees/Default'].passives;
@@ -22,7 +23,7 @@ export function convertPassives(raw: RawFiles): Entry[] {
     !options.has(id) && !Object.keys(p.stats ?? {}).length && !p.variants?.length && !p.granted_skill && !p.is_jewel_socket && !(p.skill_points > 0) && !(p.weapon_set_points > 0);
 
   const passives = Object.entries<any>(nodes)
-    .filter(([id, p]) => isUsableName(p.name) && !p.is_icon_only && !p.is_ascendancy_starting_node && !isEmpty(id, p) && (!p.ascendancy || ascendancyName(p.ascendancy)))
+    .filter(([id, p]) => isUsableName(p.name, raw.lang) && !p.is_icon_only && !p.is_ascendancy_starting_node && !isEmpty(id, p) && (!p.ascendancy || ascendancyName(p.ascendancy)))
     .map(([id, p]): Entry => {
       const kind = p.is_keystone ? '핵심' : p.is_notable ? '주요' : '일반';
       const ascendancy = p.ascendancy && ascendancyName(p.ascendancy);

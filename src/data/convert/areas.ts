@@ -11,7 +11,7 @@ const NOT_AREAS = new Set(['Design_Lite', 'Programming', 'G_login', 'CharacterSe
 
 export function convertAreas(raw: RawFiles): Entry[] {
   return Object.entries<any>(raw.world_areas)
-    .filter(([id, a]) => isUsableName(a.name) && !NOT_AREAS.has(id))
+    .filter(([id, a]) => isUsableName(a.name, raw.lang) && !NOT_AREAS.has(id))
     .map(([id, a]): Entry => {
       const kind = a.tags.includes('map') ? '지도' : a.is_town ? '마을' : id.includes('Hideout') ? '은신처' : '일반';
       const inStory = (kind === '마을' || kind === '일반') && a.act >= 1 && a.act <= LAST_ACT;

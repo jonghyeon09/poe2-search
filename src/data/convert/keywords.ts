@@ -7,7 +7,7 @@ import { richLines } from './common';
 export function convertKeywords(raw: RawFiles): Entry[] {
   return Object.entries<any>(raw.keywords).flatMap(([id, k]): Entry[] => {
     const lines = richLines(k.definition);
-    if (!isUsableName(k.term) || lines.length === 0) return [];
+    if (!isUsableName(k.term, raw.lang) || lines.length === 0) return [];
     const texts = lines.map(richToText);
     return [
       {

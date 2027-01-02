@@ -191,4 +191,27 @@ describe('전체 변환', () => {
     const s = get('keywords:Shock').sections[0];
     expect(s.type === 'text' && s.lines[0]).toEqual([{ t: '감전', k: 'Shock' }, { t: '과 ' }, { t: '없는 용어' }]);
   });
+
+  test('영문 원본의 이름과 설명을 같은 항목에 연결한다', () => {
+    const areas = { a: a('숲'), b: a('늪'), c: a('늪'), d: a('성') };
+    const withEn = convertAll(
+      {
+        ...empty,
+        world_areas: areas,
+        keywords: { Shock: { term: '감전', definition: '받는 피해 증가' } },
+        en: {
+          ...empty,
+          world_areas: { a: a('Forest'), b: a('Swamp'), c: a('Bog'), d: a('[DNT] Castle') },
+          keywords: { Shock: { term: 'Shock', definition: '[Damage|damage] taken is increased' } },
+        },
+      },
+      '1.2',
+    );
+    const en = (id: string) => withEn.entries.find((e) => e.id === id)!.en;
+    expect(en('areas:a')).toEqual({ names: ['Forest'], search: '' });
+    // 한국어로는 같아서 합쳐진 항목도 각각의 영문 이름으로 찾을 수 있어야 한다.
+    expect(en('areas:b')).toEqual({ names: ['Swamp', 'Bog'], search: '' });
+    expect(en('areas:d')).toBeUndefined();
+    expect(en('keywords:Shock')).toEqual({ names: ['Shock'], search: 'damage taken is increased' });
+  });
 });

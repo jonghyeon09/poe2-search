@@ -52,6 +52,8 @@ export interface Entry {
   alias?: string[];
   /** 설명 검색에 쓰는 일반 글자 */
   search: string;
+  /** 영문 검색에 쓰는 이름과 설명. 첫 이름을 화면에 보여 준다. */
+  en?: { names: string[]; search: string };
   facets: Record<string, string[]>;
   ranges: Record<string, number[]>;
   facts: { label: string; value: string }[];
@@ -71,7 +73,7 @@ export interface ModPool {
 }
 
 /** 형식뿐 아니라 변환 결과가 달라질 때에도 올린다. 그래야 이전 앱이 변환해 저장한 데이터를 쓰지 않는다. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface Dataset {
   schemaVersion: number;

@@ -27,6 +27,12 @@ const handlers = {
   lookup: { type: 'relational', values: { '7': '밤의 장막' } },
   markup: { type: 'string' },
 };
+test('영문 정의로도 문장을 만든다', () => {
+  const english = [{ ids: ['life'], English: [{ condition: [{}], format: ['+#'], index_handlers: [[]], string: '{0} to maximum [Life]' }] }];
+  const { lines } = createStatRenderer([english], {}, 'English')({ life: 5 });
+  expect(lines.map(richToText)).toEqual(['+5 to maximum Life']);
+});
+
 const render = createStatRenderer([translations, [{ ids: ['base_tribute'], Korean: [{ condition: [{}], format: ['#'], index_handlers: [[]], string: '뒤쪽 파일' }] }]], handlers);
 const lines = (stats: Record<string, number>) => render(stats).lines.map(richToText);
 

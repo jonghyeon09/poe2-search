@@ -7,13 +7,19 @@ const file = (dir: string, name: string) => `${dir}/${name.replaceAll('/', '__')
 export async function loadRaw(): Promise<{ version: string; raw: RawFiles }> {
   const version = await fetchVersion();
   const dir = `.cache/raw/${version}`;
-  if (RAW_FILES.every((n) => existsSync(file(dir, n)))) {
-    const raw = Object.fromEntries(RAW_FILES.map((n) => [n, JSON.parse(readFileSync(file(dir, n), 'utf8'))]));
-    return { version, raw };
+  const dirs = [dir, `${dir}/en`];
+  if (dirs.every((d) => RAW_FILES.every((n) => existsSync(file(d, n))))) {
+    const [korean, en] = dirs.map((d) =>
+      Object.fromEntries(RAW_FILES.map((n) => [n, JSON.parse(readFileSync(file(d, n), 'utf8'))])),
+    );
+    return { version, raw: { ...korean, en } };
   }
   const raw = await fetchRaw();
   if ((await fetchVersion()) !== version) throw new Error('받는 도중 원본 버전이 바뀌었습니다. 다시 실행해 주세요.');
-  mkdirSync(dir, { recursive: true });
-  for (const n of RAW_FILES) writeFileSync(file(dir, n), JSON.stringify(raw[n]));
+  mkdirSync(dirs[1], { recursive: true });
+  for (const n of RAW_FILES) {
+    writeFileSync(file(dirs[0], n), JSON.stringify(raw[n]));
+    writeFileSync(file(dirs[1], n), JSON.stringify(raw.en[n]));
+  }
   return { version, raw };
 }

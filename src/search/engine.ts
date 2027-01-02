@@ -45,11 +45,22 @@ export function tokens(query: string): string[] {
   return settled.length ? settled : words;
 }
 
+/** 영문은 단어의 시작을 찾을 수 있게 단어 사이를 빈칸 하나로 남긴다. */
+const englishWords = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ')}`;
+
 interface Indexed {
   entry: Entry;
   row: Row;
   names: string[];
   text: string;
+  /** 영문 설명 */
+  english: string;
+}
+
+/** 짧은 단어가 다른 단어의 중간과 맞지 않도록, 영문 설명은 단어의 시작부터 비교한다. */
+function inEnglish(item: Indexed, word: string): boolean {
+  const w = englishWords(word);
+  return w.trim() !== '' && item.english.includes(w);
 }
 
 /** 작을수록 앞에 놓는다. 맞지 않으면 null이다. */
@@ -58,7 +69,7 @@ function rank(item: Indexed, words: string[]): number | null {
   if (item.names.includes(whole)) return 0;
   if (item.names.some((n) => n.startsWith(whole))) return 1;
   if (item.names.some((n) => words.every((w) => n.includes(w)))) return 2;
-  return words.every((w) => item.text.includes(w)) ? 3 : null;
+  return words.every((w) => item.text.includes(w) || inEnglish(item, w)) ? 3 : null;
 }
 
 function passes(e: Entry, filters: FilterState): boolean {
@@ -81,10 +92,10 @@ export function createEngine(d: Dataset): SearchEngine {
 
   for (const entry of d.entries) {
     const { id, cat, name, sub, icon } = entry;
-    const names = [name, ...(entry.alias ?? [])].map(normalize);
+    const names = [name, ...(entry.alias ?? []), ...(entry.en?.names ?? [])].map(normalize);
     // 줄바꿈으로 이어 이름과 설명에 걸친 글자가 맞지 않게 한다.
     const text = [...names, ...entry.search.split('\n').map(normalize)].join('\n');
-    byCategory.get(cat)!.push({ entry, row: { id, cat, name, sub, icon }, names, text });
+    byCategory.get(cat)!.push({ entry, row: { id, cat, name, sub, icon }, names, text, english: englishWords(entry.en?.search ?? '') });
   }
 
   const level = (i: Indexed) => i.entry.ranges.level?.[0] ?? -1;
@@ -95,6 +106,8 @@ export function createEngine(d: Dataset): SearchEngine {
   function find(cat: CategoryId, words: string[], filters?: FilterState): Row[] {
     const list = byCategory.get(cat)!.filter((i) => !filters || passes(i.entry, filters));
     if (words.length === 0) return list.map((i) => i.row);
+    // 영문으로 찾으면 어떤 이름이 맞았는지 알 수 있게 한다.
+    const showEnglish = words.some((w) => /[a-z]/.test(w));
     return list
       .map((item) => ({ item, rank: rank(item, words) }))
       .filter((r): r is { item: Indexed; rank: number } => r.rank !== null)
@@ -104,7 +117,7 @@ export function createEngine(d: Dataset): SearchEngine {
           a.item.row.name.length - b.item.row.name.length ||
           collator.compare(a.item.row.name, b.item.row.name),
       )
-      .map((r) => r.item.row);
+      .map(({ item: { row, entry } }) => (showEnglish && entry.en ? { ...row, sub: [entry.en.names[0], row.sub].filter(Boolean).join(' · ') } : row));
   }
 
   return {

@@ -6,7 +6,7 @@ import { iconPath, richLines, unique } from './common';
 
 export function convertAugments(raw: RawFiles): Entry[] {
   return Object.entries<any>(raw.augments)
-    .filter(([id]) => isUsableName(raw.base_items[id]?.name))
+    .filter(([id]) => isUsableName(raw.base_items[id]?.name, raw.lang))
     .map(([id, a]): Entry => {
       const item = raw.base_items[id];
       const type = plain(a.type_name ?? '');

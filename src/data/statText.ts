@@ -1,3 +1,4 @@
+import type { Lang } from './sources';
 import type { Rich } from './types';
 import { parseRich } from './text';
 
@@ -12,10 +13,7 @@ interface Wording {
   index_handlers: string[][];
   string: string;
 }
-interface Translation {
-  ids: string[];
-  Korean: Wording[];
-}
+type Translation = { ids: string[] } & { [L in Lang]?: Wording[] };
 
 function matches(c: Condition, value: number): boolean {
   const inside = (c.min == null || value >= c.min) && (c.max == null || value <= c.max);
@@ -41,13 +39,13 @@ function display(value: number, names: string[], format: string, handlers: Recor
 }
 
 /** 효과 코드와 수치를 게임 문장으로 바꾸는 함수를 만든다. 앞에 있는 번역 파일을 먼저 쓴다. */
-export function createStatRenderer(translations: Translation[][], handlers: Record<string, any>) {
+export function createStatRenderer(translations: Translation[][], handlers: Record<string, any>, lang: Lang = 'Korean') {
   const byId = new Map<string, Translation>();
   for (const t of translations.flat()) for (const id of t.ids) if (!byId.has(id)) byId.set(id, t);
 
   function sentence(t: Translation, stats: Record<string, number>): string | null {
     const values = t.ids.map((id) => stats[id] ?? 0);
-    const wording = t.Korean.find((w) => values.every((v, i) => matches(w.condition[i] ?? {}, v)));
+    const wording = t[lang]?.find((w) => values.every((v, i) => matches(w.condition[i] ?? {}, v)));
     if (!wording) return null;
     const shown = values.map((v, i) =>
       wording.format[i] === 'ignore' ? '' : display(v, wording.index_handlers[i] ?? [], wording.format[i], handlers),

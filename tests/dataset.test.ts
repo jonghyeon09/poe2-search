@@ -63,6 +63,14 @@ test('이름이 같은 항목은 둘째 줄로 구분된다', () => {
   expect([...groups].filter(([, same]) => same.length > 1)).toEqual([]);
 });
 
+test('거의 모든 항목을 영문 이름으로도 찾을 수 있다', () => {
+  const named = d.entries.filter((e) => e.en?.names[0]);
+  expect(named.length / d.entries.length).toBeGreaterThan(0.99);
+  expect(d.entries.find((e) => e.name === '번개 화살')?.en?.names).toEqual(['Lightning Arrow']);
+  const bad = named.filter((e) => /[[\]|{}가-힣]|DNT|undefined/.test([...e.en!.names, e.en!.search].join('\n')));
+  expect(bad.map((e) => e.id)).toEqual([]);
+});
+
 test('핵심 정보가 비지 않는다', () => {
   const bow = d.entries.find((e) => e.cat === 'gems' && e.name === '번개 화살')!;
   expect(visible(bow)).toContain('공격 피해 기본의 153%');

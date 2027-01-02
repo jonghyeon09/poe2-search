@@ -1,6 +1,6 @@
 import { convertBases } from '../src/data/convert/bases';
 import { convertMods } from '../src/data/convert/mods';
-import type { CategoryId, Dataset, Entry } from '../src/data/types';
+import { type CategoryId, type Dataset, type Entry, SCHEMA_VERSION } from '../src/data/types';
 import type { SearchClient } from '../src/search/client';
 import { createEngine } from '../src/search/engine';
 import gloves from './fixtures/gloves.json';
@@ -12,7 +12,7 @@ const entry = (cat: CategoryId, key: string, name: string, o: Partial<Entry> = {
 export function uiDataset(): Dataset {
   const mods = convertMods(gloves);
   return {
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     gameVersion: '1.0',
     pools: mods.pools,
     entries: [
@@ -31,7 +31,7 @@ export function uiDataset(): Dataset {
       entry('augments', 'a', '룬'),
       entry('passives', 'p', '힘'),
       entry('areas', 'z', '강둑'),
-      entry('uniques', 'u', '나무손가락'),
+      entry('uniques', 'u', '나무손가락', { en: { names: ['Treefingers'], search: '' } }),
     ],
   };
 }

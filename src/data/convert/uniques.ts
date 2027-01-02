@@ -39,7 +39,7 @@ const NOTICE = '이 데이터에는 고유 아이템의 옵션이 들어 있지 
 
 export function convertUniques(raw: RawFiles): Entry[] {
   return Object.entries<any>(raw.uniques)
-    .filter(([, u]) => isUsableName(u.name))
+    .filter(([, u]) => isUsableName(u.name, raw.lang))
     .map(([id, u]): Entry => {
       const kind = CLASSES[u.item_class];
       return {

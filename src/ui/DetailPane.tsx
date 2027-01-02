@@ -16,7 +16,10 @@ export function DetailPane({ entry, pool, onClose }: Props) {
     <article className="detail" data-cat={entry.cat} aria-label="상세 정보">
       <header className="plate">
         <ItemIcon path={entry.icon} cat={entry.cat} />
-        <h2>{entry.name}</h2>
+        <div className="title">
+          <h2>{entry.name}</h2>
+          {entry.en && <p lang="en">{entry.en.names[0]}</p>}
+        </div>
         <button type="button" className="close" aria-label="상세 정보 닫기" onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />

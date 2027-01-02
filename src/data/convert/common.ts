@@ -26,7 +26,7 @@ export function className(raw: RawFiles, itemClass: string): string | undefined 
 
 export function isUsableItem(raw: RawFiles, id: string): boolean {
   const item = raw.base_items[id];
-  return !!item && !isLegacyItem(id) && isUsableName(item.name) && className(raw, item.item_class) !== undefined;
+  return !!item && !isLegacyItem(id) && isUsableName(item.name, raw.lang) && className(raw, item.item_class) !== undefined;
 }
 
 export const unique = <T>(list: Iterable<T>): T[] => [...new Set(list)];

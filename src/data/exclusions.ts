@@ -1,11 +1,13 @@
+import type { Lang } from './sources';
+
 const PLACEHOLDER = /\[DNT|DNT\]|UNUSED|^WIP$|^곧 공개$/;
 
 /** 개발용으로 남겨 둔 이름이나 문구인지 판단한다. */
 export const isPlaceholder = (text: string): boolean => PLACEHOLDER.test(text);
 
-/** 플레이어에게 보이는 한글 이름인지 판단한다. */
-export function isUsableName(name: string | null | undefined): name is string {
-  return !!name && !isPlaceholder(name) && /[가-힣]/.test(name);
+/** 플레이어에게 보이는 이름인지 판단한다. 한국어 원본에서는 번역되지 않은 이름도 제외한다. */
+export function isUsableName(name: string | null | undefined, lang: Lang = 'Korean'): name is string {
+  return !!name?.trim() && !isPlaceholder(name) && (lang === 'English' || /[가-힣]/.test(name));
 }
 
 /** 플레이어가 얻을 수 없거나 이전 게임에서 남은 아이템 종류 */

@@ -13,11 +13,13 @@ test('로그인 화면 같은 HTML은 버전으로 받아들이지 않는다', a
 
 test('모든 원본 파일을 압축된 주소에서 받는다', async () => {
   const urls: string[] = [];
-  const raw = await fetchRaw(async (u) => {
+  const { en, ...raw } = await fetchRaw(async (u) => {
     urls.push(String(u));
     return new Response('{"a":1}');
   });
   expect(Object.keys(raw).sort()).toEqual([...RAW_FILES].sort());
+  expect(Object.keys(en).sort()).toEqual([...RAW_FILES].sort());
+  expect(urls).toContain('https://repoe-fork.github.io/poe2/passive_skill_trees/Default.min.json');
   expect(urls).toContain('https://repoe-fork.github.io/poe2/Korean/passive_skill_trees/Default.min.json');
 });
 

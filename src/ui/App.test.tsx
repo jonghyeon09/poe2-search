@@ -238,3 +238,11 @@ test('Escape는 상세 정보를 닫되, 열린 용어 설명이 있으면 그�
   await userEvent.keyboard('{Escape}');
   expect(screen.queryByRole('heading', { name: '연쇄' })).toBeNull();
 });
+
+test('영문 이름으로 찾아 상세 정보에서 한국어와 영문 이름을 함께 본다', async () => {
+  open();
+  await userEvent.type(box(), 'treefingers');
+  await userEvent.click(await screen.findByRole('button', { name: /^나무손가락/ }));
+  expect(await heading('나무손가락')).toBeVisible();
+  expect(within(screen.getByRole('article')).getByText('Treefingers')).toBeVisible();
+});

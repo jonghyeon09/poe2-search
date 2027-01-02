@@ -78,3 +78,12 @@ test('Escape로 상세 정보를 닫아도 검색어가 남고, 뒤로 한 번�
   await page.getByRole('button', { name: '뒤로' }).click();
   await expect(page.getByRole('region', { name: '카테고리 고르기' })).toBeVisible();
 });
+
+test('영문 이름으로 찾아 상세 정보를 연다', async ({ page }) => {
+  await page.setViewportSize({ width: 540, height: 960 });
+  await page.goto('/');
+  await page.getByRole('searchbox').fill('lightning arrow');
+  await page.getByRole('region', { name: '스킬 젬' }).getByRole('button', { name: /^번개 화살 Lightning Arrow/ }).click();
+  await expect(page.getByRole('article').getByText('Lightning Arrow', { exact: true })).toBeVisible();
+  expect(await fits(page)).toBe(true);
+});

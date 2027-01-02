@@ -6,14 +6,15 @@ import { convertBases } from './bases';
 import { distinguish } from './distinguish';
 import { convertGems } from './gems';
 import { convertKeywords } from './keywords';
+import { attachEnglish } from './english';
 import { mergeIdentical } from './merge';
 import { convertMods } from './mods';
 import { convertPassives } from './passives';
 import { convertUniques } from './uniques';
 
-export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
+function convertEntries(raw: RawFiles) {
   const mods = convertMods(raw);
-  let { entries, redirects } = mergeIdentical([
+  const entries = [
     ...convertBases(raw, mods.poolByBase),
     ...mods.entries,
     ...convertGems(raw),
@@ -22,7 +23,14 @@ export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
     ...convertAreas(raw),
     ...convertKeywords(raw),
     ...convertUniques(raw),
-  ]);
+  ];
+  return { entries, pools: mods.pools };
+}
+
+/** 한국어 원본을 변환한다. `raw.en`에 영문 원본이 있으면 영문 이름과 설명도 연결한다. */
+export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
+  const korean = convertEntries(raw);
+  let { entries, redirects } = mergeIdentical(korean.entries);
   let byId = new Map(entries.map((e) => [e.id, e]));
   const resolve = (id: string): string => (id in redirects ? resolve(redirects[id]) : id);
 
@@ -61,15 +69,16 @@ export function convertAll(raw: RawFiles, gameVersion: string): Dataset {
   }
 
   const pools: Record<string, ModPool> = {};
-  for (const [id, pool] of Object.entries(mods.pools)) {
+  for (const [id, pool] of Object.entries(korean.pools)) {
     const refs = (list: ModPool['prefix']) => list.map((r) => ({ ...r, id: resolve(r.id), text: rich(r.text) }));
     pools[id] = { prefix: refs(pool.prefix), suffix: refs(pool.suffix) };
   }
 
+  const english = raw.en ? convertEntries({ ...raw.en, lang: 'English' }).entries : [];
   return {
     schemaVersion: SCHEMA_VERSION,
     gameVersion,
-    entries: distinguish(entries),
+    entries: attachEnglish(distinguish(entries), english, resolve),
     pools,
   };
 }

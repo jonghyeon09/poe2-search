@@ -70,6 +70,47 @@ describe('검색어', () => {
   });
 });
 
+describe('영문 검색', () => {
+  const gem = (name: string, en: string, search = '') => entry('gems', name, { sub: '액티브', en: { names: [en], search } });
+  const e = createEngine({
+    ...d,
+    entries: [
+      gem('연쇄 번개', 'Arc', 'Lightning leaps between enemies'),
+      gem('비전 폭풍', 'Arcane Surge'),
+      gem('함성', 'War Cry', 'A search for power'),
+      gem('번개 화살', 'Lightning Arrow', 'Fires a charged arrow. Chance to Shock'),
+      entry('mods', '생명력 +(1-2)', { en: { names: ['+(1-2) to maximum Life', 'Hale'], search: '' } }),
+      entry('gems', '이름뿐인 항목'),
+    ],
+  });
+  const found = (cat: CategoryId, q: string) => e.category(cat, q, f()).rows.map((r) => r.name);
+
+  test('영문 이름을 대소문자와 띄어쓰기에 관계없이 찾고, 이름이 같은 항목을 앞에 놓는다', () => {
+    expect(found('gems', 'arc')[0]).toBe('연쇄 번개');
+    expect(found('gems', 'warcry')).toEqual(['함성']);
+    expect(found('gems', 'Arrow lightning')).toEqual(['번개 화살']);
+    expect(found('mods', 'maximum life')).toEqual(['생명력 +(1-2)']);
+    expect(found('mods', 'hale')).toEqual(['생명력 +(1-2)']);
+  });
+
+  test('영문 설명은 단어의 시작이 같을 때만 찾는다', () => {
+    expect(found('gems', 'shock')).toEqual(['번개 화살']);
+    expect(found('gems', 'enem')).toEqual(['연쇄 번개']);
+    // 'search'와 'charged'에 들어 있는 글자는 결과에 섞이지 않는다.
+    expect(found('gems', 'arc')).not.toContain('번개 화살');
+    expect(found('gems', 'earch')).toEqual([]);
+  });
+
+  test('영문과 한국어를 섞어 찾는다', () => {
+    expect(found('gems', '번개 arrow')).toEqual(['번개 화살']);
+  });
+
+  test('영문으로 찾을 때에는 둘째 줄에 영문 이름을 보여 준다', () => {
+    expect(e.global('arrow')[0].rows[0].sub).toBe('Lightning Arrow · 액티브');
+    expect(e.global('화살')[0].rows[0].sub).toBe('액티브');
+  });
+});
+
 describe('전체 검색', () => {
   test('카테고리별로 묶고 다섯 개까지만 보여 준다', () => {
     const groups = engine.global('번개');

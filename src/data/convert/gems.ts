@@ -76,7 +76,7 @@ function skillSections(skill: any): Section[] {
 
 export function convertGems(raw: RawFiles): Entry[] {
   return Object.entries<any>(raw.skill_gems)
-    .filter(([, g]) => isUsableName(g.base_item?.display_name))
+    .filter(([, g]) => isUsableName(g.base_item?.display_name, raw.lang))
     .map(([id, g]): Entry => {
       const type = TYPES[g.gem_type] ?? '액티브';
       const color = COLORS[g.color];
